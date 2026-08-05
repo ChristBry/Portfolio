@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, MotionConfig } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Airplane01Icon,
@@ -68,33 +69,11 @@ const photoReveal = {
   },
 };
 
-const experiences = [
-  {
-    role: "YATAP Program Manager",
-    org: "YAAPA — Young African Aviation Professional Association",
-    period: "Août 2023 — Aujourd'hui",
-    description:
-      "Coordination d'une équipe de jeunes développeurs pour concevoir et déployer des solutions technologiques au service de l'aéronautique africaine.",
-  },
-  {
-    role: "Développeur & Intégrateur d'applications métier",
-    org: "Afrijet / FlyGbabon",
-    period: "Août 2023 — Aujourd'hui",
-    description:
-      "Mise en place du système d'information, déploiement d'une stratégie de digitalisation et veille technologique.",
-  },
-  {
-    role: "Assistant IT (Stagiaire)",
-    org: "Les Laboratoires Biopharma",
-    period: "Juin 2022 — Sept. 2022",
-    description:
-      "Gestion du parc informatique, maintenance des équipements informatiques et suivi du système d'information.",
-  },
-];
+const experienceIds = ["hefagroup", "yaapa", "flygabon", "biopharma"] as const;
 
 const skillCategories = [
   {
-    title: "Frontend",
+    id: "frontend",
     items: [
       { name: "React", icon: ReactIcon },
       { name: "Next.js", icon: NextIcon },
@@ -104,14 +83,14 @@ const skillCategories = [
     ],
   },
   {
-    title: "Backend",
+    id: "backend",
     items: [
       { name: "Node.js", icon: NodeJSIcon },
       { name: "Spring Boot", icon: SpringbootIcon },
     ],
   },
   {
-    title: "Base de données",
+    id: "database",
     items: [
       { name: "Oracle", icon: OracleIcon },
       { name: "MySQL", icon: MysqlIcon },
@@ -119,7 +98,7 @@ const skillCategories = [
     ],
   },
   {
-    title: "Outils",
+    id: "tools",
     items: [
       { name: "Git", icon: GitIcon },
       { name: "Vercel", icon: VercelIcon },
@@ -129,7 +108,7 @@ const skillCategories = [
     ],
   },
   {
-    title: "Gestion de projet",
+    id: "projectManagement",
     items: [
       { name: "Asana", icon: AsanaIcon },
       { name: "Jira", icon: JiraIcon },
@@ -139,27 +118,14 @@ const skillCategories = [
 ];
 
 const certifications = [
-  {
-    title: "Introduction à la Gestion de Projet",
-    org: "CIF",
-    date: "Mars 2025",
-    image: CIFLogo,
-  },
-  {
-    title: "Système Hitit",
-    org: "Hitit",
-    date: "Décembre 2025",
-    image: HititLogo,
-  },
-  {
-    title: "CMS PROS",
-    org: "PROS",
-    date: "Avril 2026",
-    image: ProsLogo,
-  },
+  { id: "cif", image: CIFLogo },
+  { id: "hitit", image: HititLogo },
+  { id: "pros", image: ProsLogo },
 ];
 
 export default function AboutPage() {
+  const { t } = useTranslation("about");
+
   return (
     <MotionConfig reducedMotion="user">
       <section className="relative isolate overflow-hidden bg-background">
@@ -188,10 +154,10 @@ export default function AboutPage() {
             className="text-center lg:text-left"
           >
             <motion.p variants={item} className="text-accent">
-              À propos de moi
+              {t("eyebrow")}
             </motion.p>
             <motion.h1 variants={item} className="mt-4">
-              Je suis Bryan TCHAJIP, jeune passionné des technologies aériennes.
+              {t("heading")}
             </motion.h1>
 
             <motion.div
@@ -200,31 +166,28 @@ export default function AboutPage() {
             >
               <span className="inline-flex items-center gap-1.5">
                 <HugeiconsIcon icon={Location01Icon} size={16} strokeWidth={1.75} />
-                Douala, Cameroun
+                {t("common:misc.location")}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-75" />
                   <span className="relative inline-flex size-2 rounded-full bg-brand-500" />
                 </span>
-                Ouvert aux opportunités
+                {t("common:misc.openToWork")}
               </span>
             </motion.div>
 
             <div className="mx-auto mt-8 max-w-xl space-y-5 text-base text-foreground/70 sm:text-md lg:mx-0">
               <motion.p variants={item}>
-                Je travaille actuellement chez <a href="https://www.flygabon.com" className="text-brand-500 hover:underline">FlyGabon</a>, où je participe à la mise en place du système d'information,
-                au développement et déploiement d'application métier et à la veille technologique de l'entreprise ceci représente pour moi une expérience de terrain qui m'apprend à concilier exigences techniques et réalités métier.
+                {t("paragraph1Before")}<a href="https://www.flygabon.com" className="text-brand-500 hover:underline">FlyGabon</a>{t("paragraph1After")}
               </motion.p>
 
               <motion.p variants={item}>
-                 En parallèle, je suis Responsable du programme <a href="/programs/yatap" className="text-brand-500 hover:underline">YATAP (Young Aviation Tech Africa Program)</a> au sein de <a href="/programs/yatap" className="text-brand-500 hover:underline">YAAPA (Young African Aviation Professional Association)</a>,
-                je pilote une équipe de jeunes développeurs autour d'un même objectif : faire entrer les nouvelles technologies dans le secteur aéronautique africain.
+                {t("paragraph2Before")}<a href="/programs/yatap" className="text-brand-500 hover:underline">{t("paragraph2Link1Text")}</a>{t("paragraph2Middle")}<a href="/programs/yatap" className="text-brand-500 hover:underline">{t("paragraph2Link2Text")}</a>{t("paragraph2After")}
               </motion.p>
 
               <motion.p variants={item}>
-                Titulaire d'un Master en Systèmes d'Information, je suis animé par la créativité, l'innovation et l'entrepreneuriat. Je m'implique aussi au sein
-                d'<a href="/programs/emergence" className="text-brand-500 hover:underline">Emergence Jeune Afrique</a> auprès de jeunes porteurs de projets, et reste toujours curieux d'échanger avec d'autres passionnés de tech.
+                {t("paragraph3Before")}<a href="https://hefagroups.com" className="text-brand-500 hover:underline">{t("paragraph3LinkText")}</a>{t("paragraph3Middle")}<a href="https://www.linkedin.com/company/emergence-jeune-afrique" className="text-brand-500 hover:underline">{t("paragraph3Link2Text")}</a>{t("paragraph3After")}
               </motion.p>
             </div>
 
@@ -236,7 +199,7 @@ export default function AboutPage() {
                 href="/contact"
                 className="inline-flex h-11 items-center justify-center rounded-full bg-brand-500 px-6 text-sm font-medium text-brand-950 transition-colors hover:bg-brand-600"
               >
-                Me contacter
+                {t("common:actions.contactCta")}
               </Link>
               <a
                 href="/cv/CV_Bryan_TCHAJIP.pdf"
@@ -244,7 +207,7 @@ export default function AboutPage() {
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 px-6 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5"
               >
                 <HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.75} />
-                Télécharger mon CV
+                {t("common:actions.downloadCv")}
               </a>
             </motion.div>
           </motion.div>
@@ -282,7 +245,7 @@ export default function AboutPage() {
                 className="absolute -bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-foreground/10 bg-background/90 px-4 py-2 text-xs font-medium whitespace-nowrap shadow-lg backdrop-blur"
               >
                 <HugeiconsIcon icon={Airplane01Icon} size={16} strokeWidth={1.75} className="text-brand-600" />
-                Aviation &amp; Tech
+                {t("badgeAviationTech")}
               </motion.div>
             </motion.div>
 
@@ -295,17 +258,19 @@ export default function AboutPage() {
             >
               <motion.h3 variants={item} className="flex items-center gap-2">
                 <HugeiconsIcon icon={Briefcase02Icon} size={22} strokeWidth={1.75} className="text-brand-600" />
-                Expérience professionnelle
+                {t("experienceHeading")}
               </motion.h3>
 
               <div className="mt-6 space-y-6 border-l border-foreground/10 pl-6">
-                {experiences.map((experience) => (
-                  <motion.div key={experience.role} variants={item} className="relative">
+                {experienceIds.map((experienceId) => (
+                  <motion.div key={experienceId} variants={item} className="relative">
                     <span className="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full bg-brand-500 ring-4 ring-background" />
-                    <p className="text-accent">{experience.period}</p>
-                    <h5 className="mt-1">{experience.role}</h5>
-                    <p className="text-sm font-medium text-brand-700 dark:text-brand-400">{experience.org}</p>
-                    <p className="mt-2 text-sm text-foreground/70">{experience.description}</p>
+                    <p className="text-accent">{t(`experiences.${experienceId}.period`)}</p>
+                    <h5 className="mt-1">{t(`experiences.${experienceId}.role`)}</h5>
+                    <p className="text-sm font-medium text-brand-700 dark:text-brand-400">
+                      {t(`experiences.${experienceId}.org`)}
+                    </p>
+                    <p className="mt-2 text-sm text-foreground/70">{t(`experiences.${experienceId}.description`)}</p>
                   </motion.div>
                 ))}
               </div>
@@ -320,13 +285,13 @@ export default function AboutPage() {
             >
               <motion.h3 variants={item} className="flex items-center gap-2">
                 <HugeiconsIcon icon={ToolsIcon} size={22} strokeWidth={1.75} className="text-brand-600" />
-                Compétences &amp; outils
+                {t("skillsHeading")}
               </motion.h3>
 
               <div className="mt-6 space-y-5">
                 {skillCategories.map((category) => (
-                  <motion.div key={category.title} variants={item}>
-                    <h6 className="text-foreground/50">{category.title}</h6>
+                  <motion.div key={category.id} variants={item}>
+                    <h6 className="text-foreground/50">{t(`skillCategories.${category.id}`)}</h6>
                     <div className="mt-3 flex flex-wrap gap-2.5">
                       {category.items.map((skill) => (
                         <span key={skill.name} className="badge-tech inline-flex items-center gap-1.5">
@@ -349,21 +314,26 @@ export default function AboutPage() {
             >
               <motion.h3 variants={item} className="flex items-center gap-2">
                 <HugeiconsIcon icon={Certificate01Icon} size={22} strokeWidth={1.75} className="text-brand-600" />
-                Certifications
+                {t("certificationsHeading")}
               </motion.h3>
 
               <div className="mt-6 space-y-3">
                 {certifications.map((certification) => (
                   <motion.div
-                    key={certification.title}
+                    key={certification.id}
                     variants={item}
                     className="flex items-center gap-4 rounded-2xl border border-foreground/10 p-4"
                   >
-                      <Image src={certification.image} alt={certification.title} width={50} height={58} />
+                      <Image
+                        src={certification.image}
+                        alt={t(`certifications.${certification.id}.title`)}
+                        width={50}
+                        height={58}
+                      />
                     <div>
-                      <h6 className="text-foreground">{certification.title}</h6>
+                      <h6 className="text-foreground">{t(`certifications.${certification.id}.title`)}</h6>
                       <p className="text-sm text-foreground/60">
-                        {certification.org} · {certification.date}
+                        {t(`certifications.${certification.id}.org`)} · {t(`certifications.${certification.id}.date`)}
                       </p>
                     </div>
                   </motion.div>
@@ -377,7 +347,7 @@ export default function AboutPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 transition-colors hover:text-brand-700 hover:underline dark:text-brand-400"
                 >
-                  Voir le détail de mes certifications sur LinkedIn <HugeiconsIcon icon={SquareArrowUpRight02Icon} size={16} strokeWidth={1.75} />
+                  {t("certificationsLinkText")} <HugeiconsIcon icon={SquareArrowUpRight02Icon} size={16} strokeWidth={1.75} />
                 </a>
               </motion.div>
             </motion.div>
