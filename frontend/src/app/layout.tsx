@@ -5,6 +5,7 @@ import { I18nProvider } from "@/components/providers/I18nProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next"
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-heading",
@@ -106,7 +107,10 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <I18nProvider>
             <Header />
-            <main className="flex flex-1 flex-col">{children}</main>
+            <main className="flex flex-1 flex-col">
+              {children}
+              <Analytics />
+            </main>
             <Footer />
           </I18nProvider>
         </ThemeProvider>
