@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-heading",
@@ -110,6 +111,7 @@ export default function RootLayout({
             <main className="flex flex-1 flex-col">
               {children}
               <Analytics />
+              <SpeedInsights />
             </main>
             <Footer />
           </I18nProvider>
