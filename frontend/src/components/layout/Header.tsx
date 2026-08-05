@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -19,6 +18,11 @@ const navItems = [
     { href: "/contact", key: "contact" },
 ] as const;
 
+function isNavItemActive(pathname: string, href: string) {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function Header() {
     const { t } = useTranslation();
     const pathname = usePathname();
@@ -27,7 +31,7 @@ export function Header() {
     const logoSrc = "/images/Logo.png";
 
     return (
-        <header className="sticky top-5 z-50  backdrop-blur">
+        <header className="sticky top-5 z-50 backdrop-blur">
             <div className="mx-auto grid h-16 max-w-6xl grid-cols-2 items-center gap-4 px-4 sm:px-6 md:grid-cols-[1fr_auto_1fr] lg:px-8">
                 <Link
                     href="/"
@@ -46,7 +50,7 @@ export function Header() {
 
                 <nav className="hidden items-center dark:bg-white/10 shadow-sm shadow-black/10 rounded-full p-4 gap-8 justify-self-center bg-white border border-black/10 dark:border-white/10 md:flex">
                     {navItems.map((item) => {
-                        const isActive = pathname === item.href;
+                        const isActive = isNavItemActive(pathname, item.href);
                         return (
                             <Link
                                 key={item.href}
@@ -87,7 +91,7 @@ export function Header() {
                 <nav className="border-t border-black/5 px-4 py-3 dark:border-white/10 md:hidden">
                     <ul className="flex flex-col gap-1">
                         {navItems.map((item) => {
-                            const isActive = pathname === item.href;
+                            const isActive = isNavItemActive(pathname, item.href);
                             return (
                                 <li key={item.href}>
                                     <Link

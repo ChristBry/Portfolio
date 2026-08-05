@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion, MotionConfig } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
@@ -38,83 +39,70 @@ const item = {
 };
 
 type Project = {
-    title: string;
-    description: string;
+    id: string;
     href?: string;
-    tags?: string[];
     image?: string;
 };
 
 type ProjectBlock = {
     id: string;
-    title: string;
-    description: string;
     icon: IconSvgElement;
     projects: Project[];
 };
 
 const projectBlocks: ProjectBlock[] = [
     {
-        id: "web-applications",
-        title: "Web Applications",
-        description: "Applications web conçues et développées de bout en bout, du frontend au déploiement.",
+        id: "professional",
+        icon: Briefcase02Icon,
+        projects: [
+            {
+                id: "yaapa",
+                href: "https://yaapaforafrica.org/",
+                image: "/images/yaapa.PNG",
+            },
+            {
+                id: "flygabon",
+                href: "https://flygabon.online/",
+                image: "/images/flygabon.png",
+            },
+            {
+                id: "airtrfx",
+                href: "https://flygabon.online/fr/vols/",
+                image: "/images/CMSFlygabon.png",
+            },
+            {
+                id: "hefagroup",
+                href: "https://hefagroups.com/",
+                image: "/images/hefagroups.png",
+            },
+        ],
+    },
+    {
+        id: "webApplications",
         icon: BrowserIcon,
         projects: [
             {
-                title: "D-STORE",
-                description: "Boutique en ligne : catalogue produits, présentation et tunnel d'achat.",
+                id: "dstore",
                 href: "https://dstore237.company.site/",
-                tags: ["E-commerce"],
                 image: "/images/dstore.PNG",
             },
         ],
     },
     {
         id: "opensource",
-        title: "Contributions Open Source",
-        description: "Contributions à des projets open source partagés par la communauté.",
         icon: GithubIcon,
         projects: [],
     },
     {
         id: "challenges",
-        title: "Challenges personnels",
-        description: "Projets menés pour progresser, expérimenter et relever des défis techniques.",
         icon: RacingFlagIcon,
         projects: [],
-    },
-    {
-        id: "professionnel",
-        title: "Projets professionnels",
-        description: "Réalisations menées dans le cadre de mes missions professionnelles et associatives.",
-        icon: Briefcase02Icon,
-        projects: [
-            {
-                title: "YAAPA — Young African Aviation Professional Association",
-                description: "Site officiel de l'association YAAPA, dont je pilote le programme YATAP.",
-                href: "https://yaapaforafrica.org/",
-                tags: ["Site institutionnel"],
-                image: "/images/yaapa.PNG",
-            },
-            {
-                title: "FlyGabon — Compagnie aérienne",
-                description: "Site officiel de la compagnie, dont je suis développeur.",
-                href: "https://flygabon.online/",
-                tags: ["Entreprise"],
-                image: "/images/flygabon.png",
-            },
-            {
-                title: "CMS airTRFX — FlyGabon",
-                description: "CMS airTRFX de PROS, qui est un CMS qui permet d'améliorer le SEO de la compagnie.",
-                href: "https://flygabon.online/fr/vols/",
-                tags: ["Entreprise"],
-                image: "/images/CMSFlygabon.png",
-            },
-        ],
     },
 ];
 
 function ProjectCard({ project }: { project: Project }) {
+    const { t } = useTranslation("projects");
+
     return (
         <motion.div
             variants={item}
@@ -127,7 +115,7 @@ function ProjectCard({ project }: { project: Project }) {
                 {project.image ? (
                     <Image
                         src={project.image}
-                        alt={project.title}
+                        alt={t(`items.${project.id}.title`)}
                         fill
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         className="object-cover"
@@ -135,24 +123,18 @@ function ProjectCard({ project }: { project: Project }) {
                 ) : (
                     <div className="flex flex-col items-center gap-2 text-foreground/30">
                         <HugeiconsIcon icon={ImageAdd02Icon} size={28} strokeWidth={1.5} />
-                        <span className="text-xs font-medium">Capture d&apos;écran à venir</span>
+                        <span className="text-xs font-medium">{t("screenshotComingSoon")}</span>
                     </div>
                 )}
             </div>
 
             <div className="p-6">
-                <h4>{project.title}</h4>
-                <p className="mt-2 text-sm text-foreground/70">{project.description}</p>
+                <h4>{t(`items.${project.id}.title`)}</h4>
+                <p className="mt-2 text-sm text-foreground/70">{t(`items.${project.id}.description`)}</p>
 
-                {project.tags && project.tags.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        {project.tags.map((tag) => (
-                            <span key={tag} className="badge-tech">
-                                {tag}
-                            </span>
-                        ))}
-                    </div>
-                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="badge-tech">{t(`items.${project.id}.tag`)}</span>
+                </div>
 
                 {project.href && (
                     <a
@@ -161,7 +143,7 @@ function ProjectCard({ project }: { project: Project }) {
                         rel="noopener noreferrer"
                         className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 transition-colors hover:text-brand-700 hover:underline dark:text-brand-400"
                     >
-                        Voir le projet
+                        {t("viewProject")}
                         <HugeiconsIcon icon={SquareArrowUpRight02Icon} size={15} strokeWidth={2} />
                     </a>
                 )}
@@ -171,18 +153,22 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 function EmptyProjectCard() {
+    const { t } = useTranslation("projects");
+
     return (
         <motion.div
             variants={item}
             className="flex aspect-video flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/15 text-foreground/30 sm:aspect-auto sm:min-h-[16rem]"
         >
             <HugeiconsIcon icon={PlusSignCircleIcon} size={26} strokeWidth={1.5} />
-            <span className="text-xs font-medium">Projet à venir</span>
+            <span className="text-xs font-medium">{t("projectComingSoon")}</span>
         </motion.div>
     );
 }
 
 export default function ProjectsPage() {
+    const { t } = useTranslation("projects");
+
     return (
         <MotionConfig reducedMotion="user">
             <section className="relative isolate overflow-hidden bg-background">
@@ -210,14 +196,13 @@ export default function ProjectsPage() {
                         className="mx-auto max-w-2xl text-center"
                     >
                         <motion.p variants={item} className="text-accent">
-                            Portfolio
+                            {t("eyebrow")}
                         </motion.p>
                         <motion.h1 variants={item} className="mt-4">
-                            Mes projets
+                            {t("heading")}
                         </motion.h1>
                         <motion.p variants={item} className="mx-auto mt-6 max-w-xl text-base text-foreground/70 sm:text-lg">
-                            Une sélection de projets web, contributions open source, défis personnels et réalisations
-                            professionnelles. Des preuves par la pratique de ce que je sais construire.
+                            {t("description")}
                         </motion.p>
                     </motion.div>
 
@@ -235,14 +220,14 @@ export default function ProjectsPage() {
                                         <HugeiconsIcon icon={block.icon} size={22} strokeWidth={1.75} />
                                     </span>
                                     <div>
-                                        <h2>{block.title}</h2>
-                                        <p className="text-sm text-foreground/60">{block.description}</p>
+                                        <h2>{t(`blocks.${block.id}.title`)}</h2>
+                                        <p className="text-sm text-foreground/60">{t(`blocks.${block.id}.description`)}</p>
                                     </div>
                                 </motion.div>
 
                                 <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                     {block.projects.map((project) => (
-                                        <ProjectCard key={project.title} project={project} />
+                                        <ProjectCard key={project.id} project={project} />
                                     ))}
                                     {Array.from({ length: Math.max(3 - block.projects.length, 0) }).map((_, index) => (
                                         <EmptyProjectCard key={index} />

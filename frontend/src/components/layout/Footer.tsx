@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Mail01Icon,
@@ -10,21 +13,25 @@ import {
 import { SocialLinks } from "@/components/ui/SocialLinks";
 
 const navItems = [
-  { href: "/", label: "Accueil" },
-  { href: "/about", label: "À propos" },
-  { href: "/projects", label: "Projets" },
-  { href: "/blog", label: "Blog" },
-  { href: "/contact", label: "Contact" },
-];
+  { href: "/", key: "home" },
+  { href: "/about", key: "about" },
+  { href: "/projects", key: "projects" },
+  { href: "/blog", key: "blog" },
+  { href: "/contact", key: "contact" },
+] as const;
 
-const contactItems = [
-  { icon: Mail01Icon, label: "tchajipchrist23@gmail.com", href: "mailto:tchajipchrist23@gmail.com" },
-  { icon: Call02Icon, label: "+237 691 958 735", href: "tel:+237691958735" },
-  { icon: Location01Icon, label: "Douala, Cameroun", href: undefined },
-];
+const emailContact = { icon: Mail01Icon, label: "tchajipchrist23@gmail.com", href: "mailto:tchajipchrist23@gmail.com" };
+const phoneContact = { icon: Call02Icon, label: "+237 691 958 735", href: "tel:+237691958735" };
 
 export function Footer() {
+  const { t } = useTranslation();
   const year = new Date().getFullYear();
+
+  const contactItems = [
+    emailContact,
+    phoneContact,
+    { icon: Location01Icon, label: t("misc.location"), href: undefined },
+  ];
 
   return (
     <footer className="relative isolate overflow-hidden border-t border-foreground/10 bg-background">
@@ -43,17 +50,14 @@ export function Footer() {
                 className="h-13 w-40"
               />
             </Link>
-            <p className="mt-4 max-w-xs text-sm text-foreground/70">
-              Développeur logiciel &amp; consultant IT, engagé pour faire entrer les
-              nouvelles technologies dans le secteur aéronautique africain.
-            </p>
+            <p className="mt-4 max-w-xs text-sm text-foreground/70">{t("footer.description")}</p>
             <div className="mt-6">
               <SocialLinks className="-ml-2" />
             </div>
           </div>
 
           <div>
-            <h6 className="text-foreground/50">Navigation</h6>
+            <h6 className="text-foreground/50">{t("footer.navigationHeading")}</h6>
             <ul className="mt-4 space-y-3">
               {navItems.map((item) => (
                 <li key={item.href}>
@@ -67,7 +71,7 @@ export function Footer() {
                       strokeWidth={2}
                       className="opacity-0 transition-opacity group-hover:opacity-100"
                     />
-                    {item.label}
+                    {t(`nav.${item.key}`)}
                   </Link>
                 </li>
               ))}
@@ -75,7 +79,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h6 className="text-foreground/50">Contact</h6>
+            <h6 className="text-foreground/50">{t("footer.contactHeading")}</h6>
             <ul className="mt-4 space-y-3">
               {contactItems.map((contact) => (
                 <li key={contact.label}>
@@ -100,14 +104,14 @@ export function Footer() {
               href="/contact"
               className="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-brand-500 px-5 text-sm font-medium text-brand-950 transition-colors hover:bg-brand-600"
             >
-              Me contacter
+              {t("actions.contactCta")}
             </Link>
           </div>
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-foreground/10 pt-6 text-xs text-foreground/50 sm:flex-row">
-          <p>© {year} Bryan TCHAJIP. Tous droits réservés.</p>
-          <p className="font-mono">Conçu &amp; développé avec React / Next.js</p>
+          <p>© {year} Bryan TCHAJIP. {t("footer.rightsReserved")}</p>
+          <p className="font-mono">{t("footer.builtWith")}</p>
         </div>
       </div>
     </footer>

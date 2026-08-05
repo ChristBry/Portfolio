@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, MotionConfig } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   SquareArrowUpRight02Icon,
@@ -10,7 +11,7 @@ import {
   Clock01Icon,
   PlusSignCircleIcon,
 } from "@hugeicons/core-free-icons";
-import { posts, type BlogPost } from "@/lib/blog/posts";
+import { posts, type BlogPostMeta } from "@/lib/blog/posts";
 
 const orbs = [
   {
@@ -37,7 +38,9 @@ const item = {
 
 const placeholderSlots = Math.max(3 - posts.length, 0);
 
-function PostCard({ post }: { post: BlogPost }) {
+function PostCard({ post }: { post: BlogPostMeta }) {
+  const { t } = useTranslation("blog");
+
   return (
     <motion.div variants={item}>
       <Link
@@ -47,7 +50,7 @@ function PostCard({ post }: { post: BlogPost }) {
         <div className="relative aspect-video overflow-hidden border-b border-foreground/10 bg-foreground/[0.03]">
           <Image
             src={post.cover}
-            alt={post.title}
+            alt={t(`posts.${post.slug}.title`)}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -55,23 +58,23 @@ function PostCard({ post }: { post: BlogPost }) {
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-          <span className="badge-tech w-fit">{post.category}</span>
-          <h4 className="mt-3">{post.title}</h4>
-          <p className="mt-2 text-sm text-foreground/70">{post.excerpt}</p>
+          <span className="badge-tech w-fit">{t(`posts.${post.slug}.category`)}</span>
+          <h4 className="mt-3">{t(`posts.${post.slug}.title`)}</h4>
+          <p className="mt-2 text-sm text-foreground/70">{t(`posts.${post.slug}.excerpt`)}</p>
 
           <div className="mt-4 flex items-center gap-4 text-xs text-foreground/50">
             <span className="inline-flex items-center gap-1.5">
               <HugeiconsIcon icon={Calendar03Icon} size={14} strokeWidth={1.75} />
-              {post.date}
+              {t(`posts.${post.slug}.date`)}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <HugeiconsIcon icon={Clock01Icon} size={14} strokeWidth={1.75} />
-              {post.readTime}
+              {t(`posts.${post.slug}.readTime`)}
             </span>
           </div>
 
           <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 transition-colors group-hover:text-brand-700 dark:text-brand-400">
-            Lire l&apos;article
+            {t("readArticle")}
             <HugeiconsIcon icon={SquareArrowUpRight02Icon} size={15} strokeWidth={2} />
           </span>
         </div>
@@ -81,18 +84,22 @@ function PostCard({ post }: { post: BlogPost }) {
 }
 
 function EmptyPostCard() {
+  const { t } = useTranslation("blog");
+
   return (
     <motion.div
       variants={item}
       className="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-foreground/15 text-foreground/30 sm:aspect-auto sm:min-h-[20rem]"
     >
       <HugeiconsIcon icon={PlusSignCircleIcon} size={26} strokeWidth={1.5} />
-      <span className="text-xs font-medium">Article à venir</span>
+      <span className="text-xs font-medium">{t("articleComingSoon")}</span>
     </motion.div>
   );
 }
 
 export default function BlogPage() {
+  const { t } = useTranslation("blog");
+
   return (
     <MotionConfig reducedMotion="user">
       <section className="relative isolate overflow-hidden bg-background">
@@ -120,14 +127,13 @@ export default function BlogPage() {
             className="mx-auto max-w-2xl text-center"
           >
             <motion.p variants={item} className="text-accent">
-              Blog
+              {t("eyebrow")}
             </motion.p>
             <motion.h1 variants={item} className="mt-4">
-              Recherches &amp; découvertes
+              {t("heading")}
             </motion.h1>
             <motion.p variants={item} className="mx-auto mt-6 max-w-xl text-base text-foreground/70 sm:text-lg">
-              Un espace où je partage avec ma communauté ce que j&apos;apprends : technologies aéronautiques,
-              développement logiciel, veille et retours d&apos;expérience.
+              {t("description")}
             </motion.p>
           </motion.div>
 

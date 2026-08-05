@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, MotionConfig } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Download04Icon, MouseScroll01Icon } from "@hugeicons/core-free-icons";
 import { SocialLinks } from "@/components/ui/SocialLinks";
@@ -55,6 +56,8 @@ const photoReveal = {
 };
 
 export function Hero() {
+  const { t } = useTranslation();
+
   return (
     <MotionConfig reducedMotion="user">
       <section className="relative isolate flex flex-1 items-center overflow-hidden bg-background">
@@ -98,7 +101,7 @@ export function Hero() {
             className="text-center lg:text-left"
           >
             <motion.p variants={item} className="text-accent">
-              Développeur Logiciel &amp; Consultant IT
+              {t("hero.eyebrow")}
             </motion.p>
             <motion.h1 variants={item} className="mt-4">
               Bryan TCHAJIP
@@ -107,8 +110,7 @@ export function Hero() {
               variants={item}
               className="mx-auto mt-6 max-w-xl text-base text-foreground/70 sm:text-lg lg:mx-0"
             >
-              Je conçois et je développe des applications web robustes avec les technologies modernes <span className="text-brand-600 font-mono">JavaScript</span>, avec un déploiement 
-              de l&apos;infrastructure basé sur les nouvelles technologies <span className="text-brand-600 font-mono">DevOps</span>, tout en mettant l&apos;accent sur la qualité et la performance du code.
+              {t("hero.descriptionBefore")}<span className="text-brand-600 font-mono">JavaScript</span>{t("hero.descriptionMiddle")}<span className="text-brand-600 font-mono">DevOps</span>{t("hero.descriptionAfter")}
             </motion.p>
 
             <motion.div
@@ -119,13 +121,13 @@ export function Hero() {
                 href="/projects"
                 className="inline-flex h-11 items-center justify-center rounded-full bg-brand-500 px-6 text-sm font-medium text-brand-950 transition-colors hover:bg-brand-600"
               >
-                Voir mes projets
+                {t("hero.projectsCta")}
               </Link>
               <Link
                 href="/contact"
                 className="inline-flex h-11 items-center justify-center rounded-full border border-foreground/15 px-6 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5"
               >
-                Me contacter
+                {t("actions.contactCta")}
               </Link>
             </motion.div>
 
@@ -139,7 +141,7 @@ export function Hero() {
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-brand-500/40 px-6 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-white/5"
               >
                 <HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.75} />
-                Télécharger mon CV
+                {t("actions.downloadCv")}
               </a>
             </motion.div>
 
@@ -180,7 +182,7 @@ export function Hero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-brand-500" />
               </span>
-              Ouvert aux opportunités
+              {t("misc.openToWork")}
             </motion.div>
           </motion.div>
         </div>

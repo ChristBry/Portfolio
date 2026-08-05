@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AlertCircleIcon,
@@ -35,33 +36,52 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
 };
 
-const services = [
-  "Développement web (frontend / backend)",
-  "Applications mobiles",
-  "Systèmes d'information & réseaux",
-  "Conseil & gestion de projet",
-  "Autre demande",
-];
+const serviceIds = ["web", "mobile", "infra", "consulting", "other"] as const;
 
 const fieldClass =
   "w-full rounded-xl border border-foreground/15 bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-foreground/40 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20";
 
+// Lettres (accentuées incluses), espaces, apostrophes et tirets uniquement.
+const NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,50}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+// 10 à 2000 caractères, sans balises HTML (protection basique contre l'injection).
+const MESSAGE_REGEX = /^(?!.*<[^>]+>)[\s\S]{10,2000}$/;
+
 type Status = "idle" | "submitting" | "success" | "error";
 
 export default function ContactPage() {
+  const { t } = useTranslation("contact");
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  function validate(data: Record<string, string>): string | null {
+    if (!NAME_REGEX.test((data.prenom ?? "").trim())) return t("validation.invalidFirstName");
+    if (!NAME_REGEX.test((data.nom ?? "").trim())) return t("validation.invalidLastName");
+    if (!EMAIL_REGEX.test((data.email ?? "").trim())) return t("validation.invalidEmail");
+    if (!(data.service ?? "").trim()) return t("validation.invalidService");
+    if (!MESSAGE_REGEX.test((data.message ?? "").trim())) return t("validation.invalidMessage");
+    return null;
+  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("submitting");
 
     const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
+    const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
 
     if (data.hp) {
       setStatus("success");
       return;
     }
+
+    const validationError = validate(data);
+    if (validationError) {
+      setErrorMessage(validationError);
+      setStatus("error");
+      return;
+    }
+
+    setStatus("submitting");
 
     try {
       const response = await fetch("/api/contact", {
@@ -75,6 +95,7 @@ export default function ContactPage() {
       setStatus("success");
       form.reset();
     } catch {
+      setErrorMessage(t("errorMessage"));
       setStatus("error");
     }
   }
@@ -105,13 +126,13 @@ export default function ContactPage() {
             className="text-center"
           >
             <motion.p variants={item} className="text-accent">
-              Contact
+              {t("eyebrow")}
             </motion.p>
             <motion.h1 variants={item} className="mt-4">
-              Discutons de votre projet
+              {t("heading")}
             </motion.h1>
             <motion.p variants={item} className="mx-auto mt-4 max-w-md text-base text-foreground/70">
-              Une question, une opportunité, un projet en tête ? Écrivez-moi, je réponds rapidement.
+              {t("subheading")}
             </motion.p>
 
             <motion.div variants={item} className="mt-6 flex flex-col items-center gap-3">
@@ -145,10 +166,8 @@ export default function ContactPage() {
                   <span className="inline-flex size-14 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-white/10 dark:text-brand-400">
                     <HugeiconsIcon icon={CheckmarkCircle02Icon} size={30} strokeWidth={1.75} />
                   </span>
-                  <h4>Message envoyé</h4>
-                  <p className="max-w-xs text-sm text-foreground/70">
-                    Merci pour votre message, je vous recontacterai très bientôt.
-                  </p>
+                  <h4>{t("successHeading")}</h4>
+                  <p className="max-w-xs text-sm text-foreground/70">{t("successMessage")}</p>
                 </motion.div>
               ) : (
                 <motion.form
@@ -172,36 +191,61 @@ export default function ContactPage() {
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="prenom" className="mb-1.5 block text-sm font-medium text-foreground/80">
-                        Prénom
+                        {t("form.firstName")}
                       </label>
-                      <input id="prenom" name="prenom" type="text" required className={fieldClass} />
+                      <input
+                        id="prenom"
+                        name="prenom"
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={50}
+                        pattern="[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,50}"
+                        className={fieldClass}
+                      />
                     </div>
                     <div>
                       <label htmlFor="nom" className="mb-1.5 block text-sm font-medium text-foreground/80">
-                        Nom
+                        {t("form.lastName")}
                       </label>
-                      <input id="nom" name="nom" type="text" required className={fieldClass} />
+                      <input
+                        id="nom"
+                        name="nom"
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={50}
+                        pattern="[A-Za-zÀ-ÖØ-öø-ÿ' -]{2,50}"
+                        className={fieldClass}
+                      />
                     </div>
                   </div>
 
                   <div>
                     <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-foreground/80">
-                      Email
+                      {t("form.email")}
                     </label>
-                    <input id="email" name="email" type="email" required className={fieldClass} />
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      pattern="[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}"
+                      className={fieldClass}
+                    />
                   </div>
 
                   <div>
                     <label htmlFor="service" className="mb-1.5 block text-sm font-medium text-foreground/80">
-                      Service
+                      {t("form.service")}
                     </label>
                     <select id="service" name="service" required defaultValue="" className={fieldClass}>
                       <option value="" disabled>
-                        Sélectionnez un service
+                        {t("form.servicePlaceholder")}
                       </option>
-                      {services.map((service) => (
-                        <option key={service} value={service}>
-                          {service}
+                      {serviceIds.map((serviceId) => (
+                        <option key={serviceId} value={t(`services.${serviceId}`)}>
+                          {t(`services.${serviceId}`)}
                         </option>
                       ))}
                     </select>
@@ -209,13 +253,15 @@ export default function ContactPage() {
 
                   <div>
                     <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-foreground/80">
-                      Message
+                      {t("form.message")}
                     </label>
                     <textarea
                       id="message"
                       name="message"
                       rows={5}
                       required
+                      minLength={10}
+                      maxLength={2000}
                       className={`${fieldClass} resize-none`}
                     />
                   </div>
@@ -223,7 +269,7 @@ export default function ContactPage() {
                   {status === "error" && (
                     <p className="flex items-center gap-1.5 text-sm text-red-600 dark:text-red-400">
                       <HugeiconsIcon icon={AlertCircleIcon} size={16} strokeWidth={1.75} />
-                      Une erreur est survenue. Réessayez ou écrivez-moi directement par email.
+                      {errorMessage ?? t("errorMessage")}
                     </p>
                   )}
 
@@ -241,11 +287,11 @@ export default function ContactPage() {
                         >
                           <HugeiconsIcon icon={Loading03Icon} size={18} strokeWidth={2} />
                         </motion.span>
-                        Envoi en cours…
+                        {t("form.submitting")}
                       </>
                     ) : (
                       <>
-                        Envoyer le message
+                        {t("form.submit")}
                         <HugeiconsIcon icon={Sent02Icon} size={18} strokeWidth={1.75} />
                       </>
                     )}
