@@ -3,15 +3,26 @@
 import { useEffect } from "react";
 import { I18nextProvider } from "react-i18next";
 import i18next from "@/lib/i18n/config";
-import { locales, type AppLocale } from "@/lib/i18n/resources";
+import { detectLocaleFromGeoIP, locales, type AppLocale } from "@/lib/i18n/resources";
 
 const STORAGE_KEY = "language";
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY) as AppLocale | null;
-    if (stored && locales.includes(stored) && stored !== i18next.language) {
-      i18next.changeLanguage(stored);
+
+    if (stored && locales.includes(stored)) {
+      if (stored !== i18next.language) {
+        i18next.changeLanguage(stored);
+      }
+    } else {
+      // Pas de préférence enregistrée : on déduit une langue par défaut via la géolocalisation IP,
+      // sans jamais écraser un choix explicite déjà fait par le visiteur.
+      detectLocaleFromGeoIP().then((detected) => {
+        if (detected !== i18next.language) {
+          i18next.changeLanguage(detected);
+        }
+      });
     }
 
     const handleLanguageChanged = (lng: string) => {

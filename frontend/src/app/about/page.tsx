@@ -124,7 +124,9 @@ const certifications = [
 ];
 
 export default function AboutPage() {
-  const { t } = useTranslation("about");
+  const { t, i18n } = useTranslation("about");
+  const currentLang = i18n.language?.startsWith('fr') ? 'FR' : 'EN';
+  const cvPath = `/cv/CV_Bryan_TCHAJIP_${currentLang}.pdf`;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -202,8 +204,8 @@ export default function AboutPage() {
                 {t("common:actions.contactCta")}
               </Link>
               <a
-                href="/cv/CV_Bryan_TCHAJIP.pdf"
-                download
+                href={cvPath}
+                download={`CV_Bryan_TCHAJIP_${currentLang}.pdf`}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/15 px-6 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5"
               >
                 <HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.75} />
@@ -324,12 +326,12 @@ export default function AboutPage() {
                     variants={item}
                     className="flex items-center gap-4 rounded-2xl border border-foreground/10 p-4"
                   >
-                      <Image
-                        src={certification.image}
-                        alt={t(`certifications.${certification.id}.title`)}
-                        width={50}
-                        height={58}
-                      />
+                    <Image
+                      src={certification.image}
+                      alt={t(`certifications.${certification.id}.title`)}
+                      width={50}
+                      height={58}
+                    />
                     <div>
                       <h6 className="text-foreground">{t(`certifications.${certification.id}.title`)}</h6>
                       <p className="text-sm text-foreground/60">
