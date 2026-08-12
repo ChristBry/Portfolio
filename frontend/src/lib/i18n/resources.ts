@@ -82,14 +82,14 @@ export const resources = {
           org: "Afrijet / FlyGbabon",
           period: "Août 2023 — Aujourd'hui",
           description:
-            "Mise en place du système d'information, déploiement d'une stratégie de digitalisation et veille technologique.",
+            "Développement et intégration de nouvelles applications et solutions numériques, conception et déploiements des automatisations, mise en place d'une stratégie de digitalisation du SI et recueil des besoins utilisateurs pour formalisation.",
         },
         biopharma: {
           role: "Assistant IT (Stagiaire)",
           org: "Les Laboratoires Biopharma",
           period: "Juin 2022 — Sept. 2022",
           description:
-            "Gestion du parc informatique, maintenance des équipements informatiques et suivi du système d'information.",
+            "Mise en place d’un outil de supervision des équipements informatiques, installation et configuration des ordinateurs et suivi de la maintenance des équipements informatiques.",
         },
       },
       skillCategories: {
@@ -467,13 +467,13 @@ const statusColor: Record<ServiceStatus, string> = {
           org: "Afrijet / FlyGbabon",
           period: "August 2023 — Present",
           description:
-            "Setting up the information system, rolling out a digitalization strategy, and technology watch.",
+            "Development and integration of new applications and digital solutions, design and deployment of automation, implementation of an IT system digitization strategy, and collection of user requirements for formalization."
         },
         biopharma: {
           role: "IT Assistant (Intern)",
           org: "Les Laboratoires Biopharma",
           period: "June 2022 — Sept. 2022",
-          description: "Managing the IT fleet, maintaining equipment, and monitoring the information system.",
+          description: "Implementation of a tool for monitoring IT equipment, installation and configuration of computers, and monitoring of IT equipment maintenance.",
         },
       },
       skillCategories: {
@@ -774,3 +774,50 @@ const statusColor: Record<ServiceStatus, string> = {
 export type AppLocale = keyof typeof resources;
 export const locales: AppLocale[] = ["fr", "en"];
 export const defaultLocale: AppLocale = "fr";
+
+// ip-api.com (plan gratuit) ne répond qu'en HTTP, ce qui serait bloqué par le navigateur sur un
+// site en HTTPS (mixed content). On passe donc par une route API interne qui proxifie l'appel
+// côté serveur avec l'IP réelle du visiteur — voir src/app/api/geo/route.ts.
+const GEO_IP_API_URL = "/api/geo";
+
+const FRENCH_SPEAKING_COUNTRY_CODES = new Set([
+  "FR", "BE", "CH", "LU", "MC", // Europe
+  "CA", // Amérique du Nord
+  "CM", "CI", "SN", "CD", "CG", "GA", "BF", "ML", "NE", "TG", "BJ", "MG", "TD", "GN", "DJ", "RW", "BI", "KM", "MR", "GQ", // Afrique
+  "HT", // Caraïbes
+  "VU", "SC", // Océanie / Océan Indien
+]);
+
+function extractCountryCode(payload: Record<string, unknown>): string | null {
+  const candidateKeys = ["country_code", "countryCode", "country_code2", "country"];
+
+  for (const key of candidateKeys) {
+    const value = payload[key];
+    if (typeof value === "string" && value.trim().length === 2) {
+      return value.trim().toUpperCase();
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Détermine la langue par défaut à appliquer en fonction de la géolocalisation IP du visiteur.
+ */
+export async function detectLocaleFromGeoIP(): Promise<AppLocale> {
+  if (!GEO_IP_API_URL) return defaultLocale;
+
+  try {
+    const response = await fetch(GEO_IP_API_URL, { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) return defaultLocale;
+
+    const payload = (await response.json()) as Record<string, unknown>;
+    const countryCode = extractCountryCode(payload);
+
+    if (!countryCode) return defaultLocale;
+
+    return FRENCH_SPEAKING_COUNTRY_CODES.has(countryCode) ? "fr" : "en";
+  } catch {
+    return defaultLocale;
+  }
+}

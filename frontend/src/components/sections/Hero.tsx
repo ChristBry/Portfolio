@@ -56,7 +56,9 @@ const photoReveal = {
 };
 
 export function Hero() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const currentLang = i18n.language?.startsWith('fr') ? 'FR' : 'EN';
+  const cvPath = `/cv/CV_Bryan_TCHAJIP_${currentLang}.pdf`;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -136,8 +138,8 @@ export function Hero() {
               className="mt-4 flex justify-center lg:justify-start"
             >
               <a
-                href="/cv/CV_Bryan_TCHAJIP.pdf"
-                download
+                href={cvPath}
+                download={`CV_Bryan_TCHAJIP_${currentLang}.pdf`}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-brand-500/40 px-6 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-white/5"
               >
                 <HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={1.75} />
@@ -163,7 +165,7 @@ export function Hero() {
               className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-foreground/10 shadow-2xl"
             >
               <Image
-                src="/images/bryan.png"
+                src="/images/photoPro.png"
                 alt="Bryan TCHAJIP"
                 fill
                 priority
@@ -187,7 +189,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        
+
       </section>
     </MotionConfig>
   );
